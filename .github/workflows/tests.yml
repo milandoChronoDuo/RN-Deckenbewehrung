@@ -17,3 +17,9 @@ jobs:
       - run: rn-demo examples/fem-test.json --output demo-report.json
       - run: rn-review examples/review-project.json --output review-report.json
       - run: python tools/package.py
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: RN-Deckenbewehrung-0.4.0-allep
+          path: dist/RN-Deckenbewehrung-0.4.0.allep
+          if-no-files-found: error

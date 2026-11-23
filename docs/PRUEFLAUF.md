@@ -1,4 +1,4 @@
-# Reproduzierbarer Prüflauf (Version 0.3)
+# Reproduzierbarer Prüflauf (Version 0.4)
 
 ```sh
 python -m pip install -e ".[test]"
@@ -77,3 +77,31 @@ Bewehrungsergebnisse aus FRILO beziehungsweise der Allplan-FEM-Anzeige sowie
 Exporteinheiten, FRILO-Modul und Version dienen dann als Referenz für die noch
 zu verifizierende Zuordnung. Die Allplan-Anzeige wird vom Plugin nicht heimlich
 ausgelesen; hierfür ist kein dokumentierter SDK-Zugriff implementiert.
+
+## Bewusst vereinfachtes FEM / geänderte Modellkonturen
+
+Ab 0.4 kann `fem.model_difference_evidence` eine konkrete, nichtleere
+Begründung für bestätigte Unterschiede zwischen dem Rechenmodell und der
+tatsächlichen Decke enthalten. Dann verwendet der Prüflauf
+`transfer_simplified_model` anstelle der strengen Konturgleichheitsprüfung.
+Nicht gleichzeitig mit `boundary_policy` verwenden.
+
+Beispiel: `"model_difference_evidence": "FEM bewusst vereinfacht; aktuelle
+Allplan-Kontur einschließlich Öffnungen maßgebend, geprüft am …"`.
+`alignment.confirmed`, geprüftes Ergebnisprofil und Dateihash bleiben erforderlich.
+Ein solcher Beleg ist keine automatische Ausrichtung des FEM-Netzes.
+
+Der Leser schneidet jede FEM-Zelle an der tatsächlichen Decke. Neue Öffnungen
+können eine Zelle in mehrere Teilflächen teilen; alle behalten unverändert
+die vier As-Werte. Entfernte Flächen werden mit Ursprungs-ID und dem Grund
+`accepted_model_difference` protokolliert. Es wird nichts über alte FEM-Löcher
+oder neue Deckenflächen extrapoliert. Diese Flächen erscheinen weiterhin als
+`missing_results` im Bericht und in der Allplan-Importanzeige.
+
+Bei GEOS-Schnittpunkten gelten nur numerische Abweichungen bis gleichzeitig
+1e-7 mm Abstand und 1e-6 mm² außerhalb liegender Fläche als Rundungsreste.
+Das ist keine Modell-/Zeichentoleranz; größere Abweichungen werden abgelehnt.
+
+Das Referenzprofil für die gelieferte FRILO-Datei ist inzwischen anhand der
+Gesamtbedarfspläne kalibriert, siehe ASF-FORMAT.md. Andere Dateien benötigen
+weiterhin einen eigenen Zuordnungsnachweis.

@@ -1,69 +1,68 @@
-# Implementierungsstatus 0.3.0
+# Implementierungsstatus 0.4.0
 
-**Weiterhin Entwicklungsstand, keine vollständige produktive
-Bewehrungserzeugung.** Der Einstieg prüft nun Deckengeometrie und echte ASF-
-Dateien. Die automatische Erzeugung bleibt gesperrt.
+Stand: 23.11.2026. **Integrationsteststand, kein fertiges Gesamtprodukt.**
 
-## Neu in 0.3 – externer Prüflauf
+## Vollständig implementiert und automatisch getestet – begrenzter Rechenumfang
 
-- Räumlich indizierte FEM-Rasterauswertung mit konservativen Maximalwerten,
-  nach oben gerundeten As-Stufen und begrenzten Rechteckbereichen.
-- Explizite Geometrien für fehlende FEM-Ergebnisse und problematische Rand-/
-  Öffnungsbereiche; alle fehlgeschlagenen Verlegevorschläge im Prüfbericht.
-- Optionale protokollierte Randkorrektur mit explizitem Abstands- und Flächenlimit.
-- `rn-review` verbindet Projekt-JSON, Importfreigabe, Bereichsbildung,
-  Kandidatenbewertung und JSON-Prüfbericht. Realimport verlangt ein geprüftes,
-  an den Datei-Hash gebundenes Ergebnisprofil. Kein voreingestelltes FRILO-Profil.
-- Allplan-Palette unverändert auf Diagnosestand; diese Funktionen laufen im
-  externen Rechenkern. Siehe PRUEFLAUF.md für Umfang und Grenzen.
-
-## Vollständig implementiert und getestet – begrenzter Rechenumfang
-
-- Bisheriger Kern: vier Kanäle, Querschnitte, aktive Lagen kompakt anordnen,
-  Polygongeometrie mit Öffnungen, Stabzuschnitt, konservative Grundanrechnung,
-  Zulagebedarf, begrenzte Bereichszusammenfassung und Kandidatenoptimierung.
-- Echter struktureller ASF-Leser für den beobachteten ALLPLOT-5.0-Dialekt:
-  Konturen, Knoten, Elemente, rohe QM1/QR3-Daten und Materialtabellen;
-  vollständiger Lauf mit der bereitgestellten 20-MB-Datei erfolgreich.
-- Explizite Importprofile und Koordinatenabgleich, keine geratene QM1-Zuordnung.
-- Prismatische Deckenkörper aus Weltkoordinaten: UK, OK, Dicke, Randkonturen
-  einschließlich Durchbrüchen; Ablehnung offener, schiefer und verjüngter Körper.
-- Grundstab-Verlegeplan mit tatsächlichen Höhen, Aussparungsunterbrechungen,
-  Lieferlängenprüfung und lokalen Formpositionsnummern. Keine automatische
-  Stoßplanung/Verankerungsfreigabe oder vorhandene Modellpositionsinventur.
-- Rechteckige Mattenaufteilung mit expliziten Längs-/Querübergreifungen und
-  Randzuschnitt. Öffnungen/nichtrechteckige Flächen werden derzeit abgelehnt.
-- CLI `rn-asf-inspect` und bestehende synthetische Demo/SVG-Prüfvorschau.
+- Vier As-Kanäle, aktive Lagen kompakt anordnen, Stabachsen und reale Welthöhen,
+  Polygongeometrie mit Öffnungen, Stabzuschnitt und Lieferlängenprüfung.
+- Konservative Grundanrechnung, Zulagebedarf, begrenzte Bereichszusammenfassung
+  und Kandidatenoptimierung; externer Prüflauf mit expliziten offenen Bereichen.
+- Struktureller ALLPLOT-5.0-Leser, explizite Ergebnisprofile und Koordinatenprüfung.
+- Ein einziges per Datei-Hash/QR3 gebundenes FRILO-Referenzprofil, abgeglichen
+  mit den gelieferten Gesamtbedarfsplänen. Keine universelle FRILO-Zuordnung.
+- Quantitativer IFC-/ASF-Konturvergleich ohne automatische Freigabe.
+- Übertragung aus bewusst vereinfachtem FEM auf tatsächliche Modellkonturen:
+  Schnittflächen mit unveränderten As-Werten, Zellteilung an neuen Öffnungen,
+  Audit jeder entfernten Fläche, explizite unbekannte Ergebnisbereiche.
+- Prüfung geschlossener prismatischer Deckenkörper; Öffnungen, UK, OK und Dicke.
+- Unabhängige Prüfung der vom SDK gelieferten Mattenpolygone auf Gültigkeit,
+  vollständige Flächenabdeckung und Rand-/Öffnungsüberschneidungen.
+- Vorschau-/Schreibzustände mit SDK-Testdoubles: Bestätigung erforderlich,
+  geänderte Parameter oder Decke sperren Erzeugung, Esc erzeugt nichts,
+  nach einem Schreibversuch keine Wiederholung in derselben Sitzung.
+- Paketlayout `.allep` für `USR`, vollständiger Rechenkern und Abhängigkeit.
 
 ## Implementiert, Allplan-Integrationstest ausstehend
 
-- Deckenfilter und Script-Object-Workflow.
-- Polyhedron3D-Adapter mit dokumentierten globalen Eckpunktzugriffen und
-  Übernahme der geometrisch geprüften UK/OK/Dicke in die Palette.
-- ASF-Dateiauswahl und Anzeige der gelesenen Knoten-/Element-/Ergebniszahlen.
-- Native Einzelstab-/Einzelmattenfabriken. Brücke vom Grundstabplan zur
-  nativen Elementliste mit übergebenen Format-/Layereigenschaften und
-  Prüfung gegen übergebene belegte Positionsnummern. Kein Modellschreibaufruf.
-- Manuelles Diagnosepaket mit gebündelten Standardbibliotheks-Modulen;
-  keine Shapely-Installation im Allplan-Prozess für diese Prüfungen nötig.
+- Auswahl einer einschichtigen prismatischen Decke und Auswertung ihres
+  Polyhedron3D in Weltkoordinaten.
+- Native Grundstäbe in bis zu vier unabhängigen Lagen; obere/untere Layer,
+  Durchmesser, Abstände, Betondeckung, kompakte Lagenanordnung.
+- Native Matten aus dem aktuellen Allplan-Katalog mit zwei unabhängigen
+  Flächenlagen, Drehwinkeln und manuell geprüften Übergreifungen.
+  Allplans MeshAreaPlacementService bekommt Außenkontur und alle Öffnungen.
+  Ungültige oder unvollständige Rückgaben brechen die gesamte Vorschau ab.
+- Allplan-Transaktion für explizite Erzeugung mit angehängten Positionsnummern
+  und einem gemeinsamen Rückgängig-Schritt. Eine Ausnahme wird als unklarer
+  Modellzustand gemeldet, nicht als garantierter Rollback.
+- Palette, lokale Z-Richtung der Matten, Betondeckungsbezug des SDK,
+  Katalogauflösung, Positionsnummern und Plugin-Manager-Installation.
 
 ## Weitere Daten oder Entscheidungen erforderlich
 
-- Die ASF-Beispieldatei liegt jetzt vor. Noch erforderlich: verifizierte
-  QM1/QR3-Semantik, Exporteinheiten und FRILO-Modul/-Version. Siehe ASF-FORMAT.md.
-- Gewählte Normausgabe, Nationaler Anhang und verifizierte Regeln/Nachweise
-  für Verbund, Verankerung und Stöße. Keine pauschale 40d/50d-Automatik.
-- Lokaler Allplan-2026-Test von tatsächlicher Architekturmodellgeometrie,
-  Öffnungen, SDK, Katalog, Palette und nativen Bewehrungselementen.
+- Der Nutzer hat die bewusste FEM-Vereinfachung und nicht nachgeführte
+  Modelländerungen bestätigt. Identische Konturen werden bei ausdrücklich
+  gewählter Übertragung vereinfachter Modelle nicht verlangt. Fehlende
+  Ergebnisbereiche benötigen weiterhin eine fachliche Behandlung; aus der
+  Geometriefreigabe wird kein As-Wert abgeleitet.
+- Exakte EC2-/NA-Ausgabe und belastbare projektbezogene Regeln/Nachweise für
+  Verankerungen, Übergreifungen und Verbund. Eine Normvorgabe in der Palette
+  führt keine Bemessung aus und stellt Allplans Projekteinstellungen nicht um.
+- Laufzeitabnahme in Allplan 2026-1-8 unter Windows nach BEDIENUNG-UND-TESTS.md.
+  Die hochgeladenen NDW-Dateien wurden hier nicht in Allplan geöffnet.
 
 ## Noch nicht umgesetzt
 
-- Produktiver ASF→Zulagen-Workflow mit freigegebener Ergebnisinterpretation.
+- Integrierter ASF→optimierte native Zulagen-Workflow; einschließlich
+  tatsächlicher Grundanrechnung, Kollisionen und normgerechter Endausbildung.
+- Automatische Normberechnung, Rundstahlstöße, Öffnungsrand-/Eckbewehrung.
+  Überlange Grundstäbe werden vollständig abgewiesen, nicht still gekürzt.
+- Interaktive FEM-Heatmap, bearbeitbare Zulagebereiche und manuelle
+  Bereichskorrekturen innerhalb Allplan.
+- Persistente Zuordnung eigener Elemente zur Decke und selektive Löschung.
+  Ein Neustart kann Doppelbewehrung erzeugen; dies ist vor Erzeugung zu prüfen.
 - Betonattributauswertung, Mehrfachdeckenauswahl, BRep-/gekrümmte Geometrie.
-- Normberechnung, Stöße, Grundbewehrungs-Wirksamkeitsnachweis, räumliche
-  Kollisionen von Grundbewehrung/Zulagen, Öffnungsrand-/Eckbewehrung.
-- Mattenzuschnitt um Öffnungen, Mattenrotation und vollständige Katalogauswertung.
-- Interaktive Allplan-Heatmap und bearbeitbare Zulagebereiche.
-- Tatsächliche Layerauswahl/-auflösung, globale Positionsinventur,
-  transaktionales Erzeugen, persistente Elementzuordnung und sichere Löschung.
-- Plugin-Manager-Paket, Einbindung der Dokumentations-SVGs, Allplan 2027-Test.
+- Geprüfte räumliche Mattenstapelung an Kreuzstößen und vollständiger
+  Kollisionsnachweis. Die Dickenprüfung ist lediglich eine Vorprüfung.
+- Actionbar-Integration/Icons in Allplan und Allplan-2027-Abnahme.

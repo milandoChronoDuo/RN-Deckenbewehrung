@@ -102,8 +102,11 @@ def test_solid_rejects_unsupported(change):
 
 
 def test_bundled_runtime_matches_source():
-    for name in ('__init__.py','model.py','asf.py','solid.py'):
-        assert (ROOT/'src/rn_deckenbewehrung'/name).read_bytes()==(ROOT/'allplan/PythonPartsScripts/rn_deckenbewehrung'/name).read_bytes()
+    source=ROOT/'src/rn_deckenbewehrung'
+    bundled=ROOT/'allplan/PythonPartsScripts/rn_deckenbewehrung'
+    assert {p.name for p in source.glob('*.py')}=={p.name for p in bundled.glob('*.py')}
+    for path in source.glob('*.py'):
+        assert path.read_bytes()==(bundled/path.name).read_bytes()
 
 
 def test_solid_through_opening():

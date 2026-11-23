@@ -42,7 +42,13 @@ def validate_cells(cells,slab):
         p=c.polygon
         if not isinstance(p,Polygon) or p.is_empty or not p.is_valid or p.has_z or p.area<=0:
             raise ValidationError(f'Zelle {c.id}: ungültige Geometrie')
-        if not slab.footprint.covers(p): raise ValidationError(f'Zelle {c.id}: außerhalb der Decke')
+        if not slab.footprint.covers(p):
+            # GEOS intersections at skewed IFC edges can retain zero-area
+            # boundary fragments a few ulps outside. Require BOTH submicron
+            # distance and submicron-square area bounds; no modelling tolerance.
+            if (not slab.footprint.buffer(1e-7).covers(p)
+                    or p.difference(slab.footprint).area>1e-6):
+                raise ValidationError(f'Zelle {c.id}: außerhalb der Decke')
         if set(c.required)!=set(CHANNELS): raise ValidationError(f'Zelle {c.id}: vier Ergebniskanäle erforderlich')
         for v in c.required.values(): number(v,'As erforderlich')
     tree=STRtree([c.polygon for c in cells])

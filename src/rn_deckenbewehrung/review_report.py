@@ -16,6 +16,7 @@ def report(assessment,*,source_label,imported=None):
         'missing_results_mm2':assessment.missing.area,
         'missing_geometry':mapping(assessment.missing),
         'boundary_corrections':[] if imported is None else [asdict(c) for c in imported.corrections],
+        'model_difference_evidence':'' if imported is None else imported.model_difference_evidence,
         'channels':{channel_name(ch):{
             'regions':sum(r.channel==ch for r in assessment.regions),
             'proposals':sum(p.region.channel==ch for p in assessment.proposals),

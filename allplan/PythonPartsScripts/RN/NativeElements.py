@@ -1,4 +1,4 @@
-"""Native Allplan factories, not connected to production writing yet.
+"""Native Allplan factories used by the explicit preview/write workflow.
 
 All coordinates mm. Caller supplies checked geometry, catalog grades, existing
 position numbers and selected layer properties. Allplan integration test pending.
@@ -53,8 +53,8 @@ def bars_from_plan(bars, common_properties_by_face, steel_grade, concrete_grade,
                    occupied_positions=()):
     """Prepare all native elements in memory; does not write to the document.
 
-    Caller must obtain actual selected CommonProperties from Allplan and a fresh
-    occupied-position inventory. No default/fabricated layer IDs are supplied.
+    Caller supplies actual selected CommonProperties. Position numbers must be
+    appended by PythonPartTransaction or checked against an occupied inventory.
     """
     bars=tuple(bars)
     if any(b.position in occupied_positions for b in bars):

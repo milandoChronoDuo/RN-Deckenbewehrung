@@ -11,7 +11,7 @@ from .geometry import Slab
 from .fem import read_test_data
 from .asf import read_allplot
 from .alignment import Alignment,ResultMapping
-from .import_quality import import_cells
+from .import_quality import import_cells,transfer_simplified_model
 from .anchorage import ReviewedLengths
 from .assessment import assess
 from .optimizer import Strategy
@@ -33,7 +33,13 @@ def run_project(path):
             raise ValidationError('ASF-Datei und Ergebnisprofil müssen ausdrücklich geprüft und per SHA256 gebunden sein')
         transform=Alignment(**source['alignment'])
         mapping_data=source['mapping'];mapping=ResultMapping(tuple(mapping_data['columns']),mapping_data['area_factor_to_cm2_m'],tuple(mapping_data['qr3']),mapping_data['evidence'],mapping_data['axes_rotation_deg'])
-        imported=import_cells(model,slab,transform,mapping,**source.get('boundary_policy',{}));cells=imported.cells
+        if source.get('model_difference_evidence'):
+            if source.get('boundary_policy'):
+                raise ValidationError('Modellunterschiede und Rundungskorrektur getrennt konfigurieren')
+            imported=transfer_simplified_model(model,slab,transform,mapping,evidence=source['model_difference_evidence'])
+        else:
+            imported=import_cells(model,slab,transform,mapping,**source.get('boundary_policy',{}))
+        cells=imported.cells
         label=f'ALLPLOT 5.0 · SHA256 {model.digest} · Profilnachweis: {mapping.evidence}'
     else:raise ValidationError('Unbekannter FEM-Quelltyp')
     specs=[BarSpec(*pair) for pair in data['combinations_mm']]

@@ -12,3 +12,9 @@ Hintergrund weiß. Farben immer durch Texte/Lagennamen ergänzen.
 Version 0.2: ASF-Dateiauswahl ist aktiv; Ergebnisstatus nennt Strukturzahlen
 und ungeprüfte Spaltenzuordnung. UK/OK/Dicke sind bis zum erfolgreichen
 Geometrietest nicht ermittelt. Keine Erfolgsmeldung zur Bewehrungserzeugung.
+
+Version 0.4: Vorschau und explizite Erzeugung für native Grundbewehrung.
+Mattenfelder sind aktiv; Übergreifungen erhalten keine ungeprüften Normdefaults.
+Status unterscheidet erfolgreiche Grundbewehrung von noch fehlenden FEM-Zulagen.
+Bewusste FEM-Idealisierung und Koordinatenbezug sind getrennt zu bestätigen;
+unbekannte Ergebnisflächen werden als Fläche angezeigt, nicht als As=0.
