@@ -3,7 +3,7 @@
   <Script>
     <Name>RN\Deckenbewehrung.py</Name>
     <Title>RN Deckenbewehrung</Title>
-    <Version>0.4.1</Version>
+    <Version>0.41</Version>
     <ReadLastInput>False</ReadLastInput>
   </Script>
   <Page>

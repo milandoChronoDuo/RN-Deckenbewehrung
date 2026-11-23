@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement, indent, ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 e = Element('Element', {'xmlns:xsi':'http://www.w3.org/2001/XMLSchema-instance', 'xsi:noNamespaceSchemaLocation':'https://pythonparts.allplan.com/2026/schemas/PythonPart.xsd'})
 s = SubElement(e,'Script')
-for k,v in {'Name':r'RN\Deckenbewehrung.py','Title':'RN Deckenbewehrung','Version':'0.4.1','ReadLastInput':'False'}.items():
+for k,v in {'Name':r'RN\Deckenbewehrung.py','Title':'RN Deckenbewehrung','Version':'0.41','ReadLastInput':'False'}.items():
     SubElement(s,k).text=v
 page=SubElement(e,'Page')
 SubElement(page,'Name').text='Main'
