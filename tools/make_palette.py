@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement, indent, ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 e = Element('Element', {'xmlns:xsi':'http://www.w3.org/2001/XMLSchema-instance', 'xsi:noNamespaceSchemaLocation':'https://pythonparts.allplan.com/2026/schemas/PythonPart.xsd'})
 s = SubElement(e,'Script')
-for k,v in {'Name':r'RN\Deckenbewehrung.py','Title':'RN Deckenbewehrung','Version':'0.4','ReadLastInput':'False'}.items():
+for k,v in {'Name':r'RN\Deckenbewehrung.py','Title':'RN Deckenbewehrung','Version':'0.4.1','ReadLastInput':'False'}.items():
     SubElement(s,k).text=v
 page=SubElement(e,'Page')
 SubElement(page,'Name').text='Main'
@@ -15,6 +15,7 @@ def param(parent,name,label,value,kind='String',**extra):
     for k,v in dict(Name=name,Text=label,Value=value,ValueType=kind,**extra).items():
         SubElement(n,k).text=str(v)
     return n
+param(p,'PluginVersion','Version','0.4.1 · Grundbewehrung ohne ASF',Enable='False')
 param(p,'Status','Status','Decke im Modell auswählen.',Enable='False')
 param(p,'Thickness','Erkannte Deckenstärke','Noch nicht ermittelt','String',Enable='False')
 param(p,'BottomZ','Unterkante [Weltkoordinaten]','Noch nicht ermittelt',Enable='False')
@@ -47,10 +48,21 @@ param(p,'MaxLength','Maximale Stablänge ohne Stoß [mm]',12000,'Length',MinValu
 param(p,'SteelGrade','Stahlgüte (Allplan-Katalog)',-1,'ReinfSteelGrade',Visible="Mode == 'Rundstahl'")
 param(p,'ConcreteGrade','Betonklasse (Allplan-Katalog)',-1,'ReinfConcreteGrade')
 param(p,'BendingRoller','Biegerollenfaktor',4,'Double',MinValue='1',Visible="Mode == 'Rundstahl'")
-param(p,'PreviewButton','Grundbewehrung vorschauen','','Button',EventId='1001')
+def button(name,label,event):
+    row=param(p,name+'Row','','','Row')
+    items=SubElement(row,'Parameters')
+    item=param(items,name,label,'','Button',EventId=event)
+    item.remove(item.find('Value'))
+button('DiagnosticButton','Funktionstest / Status','1000')
+button('PreviewButton','1. Grundbewehrung vorschauen','1001')
 param(p,'DuplicateInfo','Vor Erzeugung','Vorhandene Bewehrung wird nicht erkannt. Doppelverlegung im Modell ausschließen.',Enable='False')
 param(p,'Confirm','Vorschau, Stöße und Verankerungen geprüft; keine Doppelverlegung','False','CheckBox')
-param(p,'CreateButton','Grundbewehrung erzeugen','','Button',EventId='1002')
+button('CreateButton','2. Grundbewehrung erzeugen','1002')
+page=SubElement(e,'Page')
+SubElement(page,'Name').text='OptionalFEM'
+SubElement(page,'Text').text='ASF / Zulagen (optional)'
+p=SubElement(page,'Parameters')
+param(p,'OptionalInfo','Hinweis','Für Grundbewehrung ist keine ASF-Datei nötig. Automatische Zulagen sind noch nicht verfügbar.',Enable='False')
 param(p,'AsfPath','FRILO-ASF-Datei','','String',ValueDialog='OpenFileDialog',FileFilter='ASF-Dateien (*.asf)|*.asf|',FileExtension='asf')
 param(p,'ImportStatus','ASF-Prüfung','Keine Datei gewählt.',Enable='False')
 param(p,'ResultMaxima','Maximaler Gesamtbedarf','Noch nicht ermittelt',Enable='False')

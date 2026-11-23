@@ -18,6 +18,7 @@ def plugin(monkeypatch):
         def execute(self,*args,**kwargs):calls.append((args,kwargs));return ['created']
     class Props:Layer=-1
     modules={
+        'NemAll_Python_Utility':NS(ShowMessageBox=lambda *a:None,MB_OK=0),
         'NemAll_Python_BaseElements':NS(CommonProperties=Props),
         'NemAll_Python_Geometry':NS(Matrix3D=lambda:'identity',Point3D=lambda:'origin'),
         'NemAll_Python_IFW_ElementAdapter':NS(Slab_TypeUUID='slab'),
@@ -115,7 +116,7 @@ def test_both_mesh_faces_need_room_for_laps(plugin):
 def test_allep_layout(tmp_path):
     import subprocess,zipfile,yaml
     subprocess.run([sys.executable,str(ROOT/'tools/package.py')],check=True,cwd=ROOT)
-    with zipfile.ZipFile(ROOT/'dist/RN-Deckenbewehrung-0.4.0.allep') as z:
+    with zipfile.ZipFile(ROOT/'dist/RN-Deckenbewehrung-0.4.1.allep') as z:
         cfg=yaml.safe_load(z.read('install-config.yml'))
         assert cfg['installation']['target-location']=='USR'
         assert cfg['plugin']['min-allplan-version']==2026
@@ -124,3 +125,23 @@ def test_allep_layout(tmp_path):
         assert 'PythonPartsScripts/rn_deckenbewehrung/planning.py' in z.namelist()
         assert 'requirements.in' in z.namelist()
         assert all(not p.startswith('allplan/') for p in z.namelist())
+
+
+def test_asf_failure_does_not_destroy_base_preview(plugin):
+    obj,calls,mod=plugin
+    for name in ('ImportStatus','ResultMaxima','ImportCoverage'):
+        setattr(obj.build_ele,name,NS(value=''))
+    obj.on_control_event(1001);obj.build_ele.Confirm.value=True
+    before=obj.preview
+    def fail(*a):raise OSError('file missing')
+    mod.read_allplot=fail
+    obj.modify_element_property('AsfPath','does-not-exist.asf')
+    assert obj.preview is before and obj.build_ele.Confirm.value
+    obj.on_control_event(1002)
+    assert len(calls)==1
+
+
+def test_diagnostic_button_does_not_write(plugin):
+    obj,calls,_=plugin
+    obj.on_control_event(1000)
+    assert not calls and not obj.write_attempted

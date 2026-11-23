@@ -1,6 +1,6 @@
 # RN Deckenbewehrung
 
-Version **0.4.0** – Allplan-2026-PythonPart mit nativer Grundbewehrung und
+Version **0.4.1** – Allplan-2026-PythonPart mit nativer Grundbewehrung und
 FRILO-ASF-Prüfung. Zielumgebung: **Allplan 2026-1-8**, Standardkataloge,
 Eurocode 2 mit deutschem Nationalen Anhang, Installation für den eigenen Nutzer.
 
@@ -18,7 +18,7 @@ ASF-Formatspezifikation und keine Freigabe abweichender Modellkonturen.
 
 ## Installation und Verwendung
 
-`python tools/package.py` erstellt `dist/RN-Deckenbewehrung-0.4.0.allep`.
+`python tools/package.py` erstellt `dist/RN-Deckenbewehrung-0.4.1.allep`.
 Das Paket ist für den Allplan Plugin-Manager und das Ziel `USR` konfiguriert.
 Es installiert Shapely über Allplans dokumentierte `requirements.in`-Funktion.
 Der tatsächliche Installationslauf ist Teil der lokalen Abnahme.

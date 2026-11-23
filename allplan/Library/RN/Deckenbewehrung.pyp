@@ -3,13 +3,20 @@
   <Script>
     <Name>RN\Deckenbewehrung.py</Name>
     <Title>RN Deckenbewehrung</Title>
-    <Version>0.4</Version>
+    <Version>0.4.1</Version>
     <ReadLastInput>False</ReadLastInput>
   </Script>
   <Page>
     <Name>Main</Name>
     <Text>Deckenbewehrung</Text>
     <Parameters>
+      <Parameter>
+        <Name>PluginVersion</Name>
+        <Text>Version</Text>
+        <Value>0.4.1 · Grundbewehrung ohne ASF</Value>
+        <ValueType>String</ValueType>
+        <Enable>False</Enable>
+      </Parameter>
       <Parameter>
         <Name>Status</Name>
         <Text>Status</Text>
@@ -343,11 +350,32 @@
         <Visible>Mode == 'Rundstahl'</Visible>
       </Parameter>
       <Parameter>
-        <Name>PreviewButton</Name>
-        <Text>Grundbewehrung vorschauen</Text>
+        <Name>DiagnosticButtonRow</Name>
+        <Text />
         <Value />
-        <ValueType>Button</ValueType>
-        <EventId>1001</EventId>
+        <ValueType>Row</ValueType>
+        <Parameters>
+          <Parameter>
+            <Name>DiagnosticButton</Name>
+            <Text>Funktionstest / Status</Text>
+            <ValueType>Button</ValueType>
+            <EventId>1000</EventId>
+          </Parameter>
+        </Parameters>
+      </Parameter>
+      <Parameter>
+        <Name>PreviewButtonRow</Name>
+        <Text />
+        <Value />
+        <ValueType>Row</ValueType>
+        <Parameters>
+          <Parameter>
+            <Name>PreviewButton</Name>
+            <Text>1. Grundbewehrung vorschauen</Text>
+            <ValueType>Button</ValueType>
+            <EventId>1001</EventId>
+          </Parameter>
+        </Parameters>
       </Parameter>
       <Parameter>
         <Name>DuplicateInfo</Name>
@@ -363,11 +391,31 @@
         <ValueType>CheckBox</ValueType>
       </Parameter>
       <Parameter>
-        <Name>CreateButton</Name>
-        <Text>Grundbewehrung erzeugen</Text>
+        <Name>CreateButtonRow</Name>
+        <Text />
         <Value />
-        <ValueType>Button</ValueType>
-        <EventId>1002</EventId>
+        <ValueType>Row</ValueType>
+        <Parameters>
+          <Parameter>
+            <Name>CreateButton</Name>
+            <Text>2. Grundbewehrung erzeugen</Text>
+            <ValueType>Button</ValueType>
+            <EventId>1002</EventId>
+          </Parameter>
+        </Parameters>
+      </Parameter>
+    </Parameters>
+  </Page>
+  <Page>
+    <Name>OptionalFEM</Name>
+    <Text>ASF / Zulagen (optional)</Text>
+    <Parameters>
+      <Parameter>
+        <Name>OptionalInfo</Name>
+        <Text>Hinweis</Text>
+        <Value>Für Grundbewehrung ist keine ASF-Datei nötig. Automatische Zulagen sind noch nicht verfügbar.</Value>
+        <ValueType>String</ValueType>
+        <Enable>False</Enable>
       </Parameter>
       <Parameter>
         <Name>AsfPath</Name>

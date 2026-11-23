@@ -76,3 +76,10 @@ Allplan-Assets getestet.
   1e-6 mm² Flächenobergrenze. Regression prüft beide Grenzen separat.
 - PYP validiert gegen offizielle 2026-XSD, Syntaxprüfung, synthetische Demo,
   externer Prüflauf und Paketbau erfolgreich. Keine privaten Projektdateien im Paket.
+
+## Version 0.4.1
+
+117 lokale Tests bestanden. Neues Regressionstest-Szenario: fehlerhafte ASF
+nach bestätigter Grundbewehrungsvorschau verhindert die Grundbewehrungserzeugung
+nicht. Funktionstest erzeugt keine Modellelemente. Keine Behauptung eines
+behobenen Allplan-Laufzeitfehlers ohne erneuten lokalen Test.

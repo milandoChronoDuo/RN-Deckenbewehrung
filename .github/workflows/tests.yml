@@ -20,6 +20,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.python == '3.12'
         with:
-          name: RN-Deckenbewehrung-0.4.0-allep
-          path: dist/RN-Deckenbewehrung-0.4.0.allep
+          name: RN-Deckenbewehrung-0.4.1-allep
+          path: dist/RN-Deckenbewehrung-0.4.1.allep
           if-no-files-found: error

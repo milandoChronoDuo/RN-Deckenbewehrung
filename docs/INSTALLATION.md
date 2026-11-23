@@ -5,7 +5,7 @@ Integrationsteststand; zunächst ein separates Allplan-Testprojekt verwenden.
 
 ## Plugin-Manager
 
-1. `RN-Deckenbewehrung-0.4.0.allep` lokal speichern. Im Quellrepository wird
+1. `RN-Deckenbewehrung-0.4.1.allep` lokal speichern. Im Quellrepository wird
    die Datei mit `python tools/package.py` im Ordner `dist` erstellt.
 2. Allplans Plugin-Manager öffnen und die lokale `.allep`-Datei installieren.
    Das Manifest legt `target-location: USR` fest. Keine STD-Installation nötig.

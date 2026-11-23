@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 runtime=str(Path(__file__).resolve().parents[1])
 if runtime not in sys.path:sys.path.insert(0,runtime)
+import NemAll_Python_Utility as Util
 import NemAll_Python_BaseElements as Base
 import NemAll_Python_Geometry as Geo
 import NemAll_Python_IFW_ElementAdapter as Adapter
@@ -30,6 +31,10 @@ from rn_deckenbewehrung.import_quality import transfer_simplified_model
 
 
 def check_allplan_version(build_ele,version):return str(version).startswith('2026')
+def create_preview(build_ele,document):
+    return CreateElementResult([])
+
+
 def create_script_object(build_ele,script_object_data):return Deckenbewehrung(build_ele,script_object_data)
 
 
@@ -55,8 +60,10 @@ class Deckenbewehrung(BaseScriptObject):
             self.build_ele.Thickness.value=f'{snapshot.thickness:g} mm'
             self.build_ele.BottomZ.value=f'{snapshot.bottom_z:g} mm'
             self.build_ele.TopZ.value=f'{snapshot.bottom_z+snapshot.thickness:g} mm'
-            self.build_ele.Status.value=f'Decke geprüft: {len(footprint.interiors)} Öffnungen. Grundstäbe einstellen und Vorschau berechnen.'
-        except (ValidationError,RuntimeError,TypeError,AttributeError) as exc:self.build_ele.Status.value=f'Deckenauswertung abgebrochen: {exc}'
+            self.build_ele.Status.value=f'Decke geprüft: {len(footprint.interiors)} Öffnungen. Lagen aktivieren, Layer wählen und Grundbewehrung vorschauen. Keine ASF nötig.'
+        except (ValidationError,RuntimeError,TypeError,AttributeError) as exc:
+            self.build_ele.Status.value=f'Deckenauswertung abgebrochen: {exc}'
+            Util.ShowMessageBox(self.build_ele.Status.value,Util.MB_OK)
 
     def invalidate(self):
         self.preview=[];self.preview_signature=None;self.build_ele.Confirm.value=False
@@ -70,7 +77,6 @@ class Deckenbewehrung(BaseScriptObject):
 
     def modify_element_property(self,name,value):
         if name=='Confirm':return True
-        self.invalidate()
         if name in ('AsfPath','SimplifiedFEM','FEMCoordinatesChecked'):
             self.build_ele.ImportStatus.value='Keine Datei gewählt.'
             self.build_ele.ResultMaxima.value='Noch nicht ermittelt'
@@ -96,7 +102,9 @@ class Deckenbewehrung(BaseScriptObject):
                     text+=' Automatische Zulagen noch nicht verfügbar.'
                     self.build_ele.ImportStatus.value=text
                 except (OSError,UnicodeError,ValidationError) as exc:self.build_ele.ImportStatus.value=f'ASF-Prüfung: {exc}'
-        else:self.build_ele.Status.value='Eingaben geändert. Vorschau neu berechnen.'
+        else:
+            self.invalidate()
+            self.build_ele.Status.value='Eingaben geändert. Vorschau neu berechnen.'
         return True
 
     def build_preview(self):
@@ -154,6 +162,9 @@ class Deckenbewehrung(BaseScriptObject):
         return result
 
     def on_control_event(self,event_id):
+        if event_id==1000:
+            Util.ShowMessageBox('RN Deckenbewehrung 0.4.1\nPalette und Ereignisse aktiv.\nDecke: '+('erkannt' if self.slab else 'noch nicht erkannt')+'\nGrundbewehrung benötigt keine ASF-Datei.',Util.MB_OK)
+            return True
         try:
             if self.write_attempted:raise ValidationError('Erzeugung bereits gestartet. Modell prüfen; keine Wiederholung in dieser Sitzung.')
             if event_id==1001:
@@ -178,6 +189,7 @@ class Deckenbewehrung(BaseScriptObject):
         except Exception as exc:
             self.preview=[];self.preview_signature=None;self.build_ele.Confirm.value=False
             self.build_ele.Status.value=f'Abbruch: {exc}'+(' Modell/Undo prüfen; nicht erneut erzeugen.' if self.write_attempted else '')
+            Util.ShowMessageBox(self.build_ele.Status.value,Util.MB_OK)
             return True
 
     def execute(self):

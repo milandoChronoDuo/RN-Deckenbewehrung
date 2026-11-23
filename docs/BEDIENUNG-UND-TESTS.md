@@ -84,3 +84,19 @@ Projekts prüfen. Screenshots und Python-Fehlerausgaben helfen bei Abweichungen.
 
 Automatische Tests und SDK-Doubles ersetzen weder Allplan-Laufzeitabnahme noch
 statische/konstruktive Prüfung.
+
+## Rückmeldung 0.4.1
+
+Installation wurde vom Nutzer erfolgreich bestätigt; Erzeugung zeigte im
+0.4.0-Test keine sichtbare Reaktion. Die Ursache ist noch nicht lokalisiert.
+0.4.1 zeigt seine Versionsnummer in der Palette und bietet einen Funktionstest,
+der ein Meldungsfenster öffnet. Auswahl- und Erzeugungsfehler öffnen ebenfalls
+eine Meldung. Schaltflächen verwenden die Row-Struktur des offiziellen
+AllControls-Beispiels; ein create_preview-Einstieg für die Bibliothek ist ergänzt.
+
+Grundbewehrung benötigt keine ASF. ASF steht auf einer eigenen optionalen Seite;
+Änderungen oder Importfehler dort verwerfen keine Grundbewehrungsvorschau mehr.
+Zum Ersttest eine kleine Decke verwenden, mindestens eine Stablage aktivieren
+und ihren Layer wählen. Überlange Stäbe benötigen weiterhin eine Stoßplanung.
+Wenn selbst der Funktionstest nicht reagiert: Screenshot der gesamten Palette
+einschließlich Versionsnummer und Allplan-Python-Fehlerausgabe bereitstellen.
